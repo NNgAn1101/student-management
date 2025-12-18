@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Sinh viên</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .form-group { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Danh sách Sinh viên</h1>
+    
+    <div style="background: #f9f9f9; padding: 15px; border-radius: 5px;">
+        <h3>Thêm sinh viên mới</h3>
+        <input type="text" id="name" placeholder="Tên sinh viên">
+        <input type="number" id="age" placeholder="Tuổi">
+        <input type="text" id="grade" placeholder="Lớp">
+        <button onclick="addStudent()">Thêm</button>
+    </div>
+
+    <table id="studentTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên</th>
+                <th>Tuổi</th>
+                <th>Lớp</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/students/";
+
+        // Hàm lấy danh sách sinh viên từ Backend
+        async function fetchStudents() {
+            const response = await fetch(API_URL);
+            const students = await response.json();
+            const tbody = document.querySelector("#studentTable tbody");
+            tbody.innerHTML = ""; // Xóa dữ liệu cũ
+            
+            students.forEach(s => {
+                tbody.innerHTML += `<tr>
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.age}</td>
+                    <td>${s.grade}</td>
+                </tr>`;
+            });
+        }
+
+        // Hàm thêm sinh viên mới
+        async function addStudent() {
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    const grade = document.getElementById("grade").value;
+
+    const response = await fetch("http://127.0.0.1:8000/students/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json" // Bắt buộc phải có dòng này
+        },
+        body: JSON.stringify({ 
+            name: name, 
+            age: parseInt(age), 
+            grade: grade 
+        })
+    });
+
+    if (response.ok) {
+        alert("Thêm thành công!");
+        fetchStudents(); // Cập nhật lại bảng
+    } else {
+        const errorData = await response.json();
+        console.log("Chi tiết lỗi:", errorData);
+    }
+}
+
+        // Chạy hàm lấy dữ liệu khi vừa mở trang
+        fetchStudents();
+    </script>
+</body>
+</html>
